@@ -1,0 +1,53 @@
+-- ============================================================
+-- Lab 06: DAX Measures & Date Table for Power BI Desktop
+-- Student: Zain Mazhar | SAP ID: 62971
+-- ============================================================
+
+-- 1. Calculated Date Table (Modeling -> New Table)
+Dim_Date =
+ADDCOLUMNS (
+    CALENDARAUTO(),
+    "Year", YEAR ( [Date] ),
+    "Quarter", "Q" & FORMAT ( [Date], "Q" ),
+    "MonthNumber", MONTH ( [Date] ),
+    "MonthName", FORMAT ( [Date], "MMM" ),
+    "YearMonth", FORMAT ( [Date], "YYYY-MM" )
+)
+
+-- 2. Core KPI Measures (Create inside Fact_Sales or a Measures Table)
+
+Total Sales =
+SUM ( Fact_Sales[LineTotal] )
+
+Total Orders =
+DISTINCTCOUNT ( Fact_Sales[SalesOrderID] )
+
+Total Quantity Sold =
+SUM ( Fact_Sales[OrderQty] )
+
+Average Order Value =
+DIVIDE ( [Total Sales], [Total Orders], 0 )
+
+Active Customers =
+DISTINCTCOUNT ( Fact_Sales[CustomerID] )
+
+Total Product Cost =
+SUMX (
+    Fact_Sales,
+    Fact_Sales[OrderQty] * RELATED ( Dim_Product[StandardCost] )
+)
+
+Estimated Profit =
+[Total Sales] - [Total Product Cost]
+
+Profit Margin % =
+DIVIDE ( [Estimated Profit], [Total Sales], 0 )
+
+Sales Prior Year =
+CALCULATE (
+    [Total Sales],
+    SAMEPERIODLASTYEAR ( Dim_Date[Date] )
+)
+
+YoY Sales Growth % =
+DIVIDE ( [Total Sales] - [Sales Prior Year], [Sales Prior Year], 0 )
